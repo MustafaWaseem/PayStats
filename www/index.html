@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Channel Watch</title><meta name="claude:search" content="Channel Watch is a banking channel downtime tracker. Log outages with reasons, view daily, monthly and yearly summaries, and enter transaction reports. Red and white mobile app layout.">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#18202e;--mute:#667085;--red:#c8102e;--ok:#12805c;--line:#dde1e8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--card:#1a202b;--ink:#eef1f6;--mute:#9aa4b5;--red:#f0475f;--ok:#3ecf9a;--line:#2c3443;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141c;--card:#1a202b;--ink:#eef1f6;--mute:#9aa4b5;--red:#f0475f;--ok:#3ecf9a;--line:#2c3443;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:80px}
+header{background:#a50d26;color:#fff;padding:18px 16px}h1{margin:0;font-size:21px}h2{font-size:16px;margin:4px 0 10px}
+main{max-width:900px;margin:auto;padding:14px}.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.grid .box{margin:0}
+.down{border-left:6px solid var(--red)}.up{border-left:6px solid var(--ok)}small{color:var(--mute);display:block}b.big{font-size:22px;display:block}
+label{display:block;margin-bottom:10px;color:var(--mute)}input,select,button{font:inherit;width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{background:#a50d26;color:#fff;border:0;cursor:pointer}.bar{height:10px;background:var(--red);border-radius:5px;margin:5px 0 12px;min-width:3px}.bar.g{background:var(--ok)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px;gap:6px}
+nav button{background:none;color:var(--mute)}nav button.on{background:#a50d26;color:#fff}section{display:none}section.on{display:block}
+header{padding-top:calc(18px + env(safe-area-inset-top,0px))}nav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#status{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.tile{padding:0;overflow:hidden;border:1px solid var(--line);background:var(--card);color:var(--ink)}.tile span{display:block;padding:7px;font-size:18px}.tile em{display:block;font-style:normal;font-size:12px;color:#fff;padding:8px 3px;min-height:46px}.Up{background:#1e7e46}.Down{background:#b3182b}.Warning{background:#b85c00}.Unknown{background:#66707f}
+</style></head><body>
+<header><h1>Channel Watch</h1></header><main>
+<section id="home" class="on"><small id="counts"></small><input id="q" placeholder="Search channel" aria-label="Search channel" style="margin:8px 0"><form id="quick" class="box" hidden><h2 id="qname"></h2><label>Reason<input id="qwhy"></label><div class="grid"><button value="Down" class="Down">Mark Down</button><button value="Warning" class="Warning">Warning</button><button value="Up" class="Up">Mark Up</button></div></form><small>Tap a channel to change its status.</small><div id="status"></div></section>
+<section id="add"><form class="box" id="df"><h2>Add downtime</h2>
+<label>Channel<select name="ch"></select></label><label>Status<select name="type"><option>Down</option><option>Warning</option><option>Unknown</option></select></label><label>Reason<input name="why" required></label>
+<label>Down since<input type="datetime-local" name="from" required></label><label>Restored at (leave empty if still down)<input type="datetime-local" name="to"></label>
+<button>Save downtime</button></form><div id="log"></div></section>
+<section id="sum"><label>View by<select id="mode"><option value="10">Daily</option><option value="7" selected>Monthly</option><option value="4">Yearly</option></select></label><label>Period<select id="period"></select></label><div id="summary"></div></section>
+<section id="rep"><label>Summary by<select id="tm"><option value="10">Daily</option><option value="7" selected>Monthly</option><option value="4">Yearly</option></select></label><label>Period<select id="tp"></select></label><div id="reports"></div><form class="box" id="tf"><h2>Add transaction report</h2>
+<label>Date<input type="date" name="m" required></label><label>Channel<select name="ch"></select></label>
+<label>Approved<input type="number" min="0" name="a" required></label><label>Rejected<input type="number" min="0" name="r" required></label>
+<label>Financial<input type="number" min="0" name="f" required></label><label>Non financial<input type="number" min="0" name="n" required></label>
+<button>Save report</button></form></section>
+</main><nav></nav>
+<script>
+const CH=['ATM','POS','Ecommerce','Mobile Banking','Internet Banking','CCDM'],$=s=>document.querySelector(s);
+const ALL='6666 CMS,0001 ATM Channel,0275 T24 HOST,0003 1Link,1357 UBPS,1500 NAYAPAY-ACQ,7777 SOA CHANNEL,7780 KIOSK,0045 AMEX,5566 ATM-STATELESS,5555 ALFA Mobile IB,4444 REMITEX,7979 CCDM Channel,1234 IRIS UI,8888 IVR,6210 CUP Acquiring,0005 VISA,5152 BIO Service,0007 Visa CardPro Issuing,7779 Esmart,0375 MRS HOST,9999 CALL CENTER,0008 1Link-Paypak,0004 Monet - IRIS3,0145 SOA HOST,0046 UPI ISSUING,0505 CardPro,7781 ATM GDC,7778 Alfa-SOA,0376 BISP HOST,0040 MasterCard Issuing,1538 CRM,0012 Fundamo,1222 Payment Channel,2222 Internet Banking,0088 MasterCard Acquiring,4747 ALFA NOVA'.split(',').map(s=>[s.slice(0,4),s.slice(5)]);
+const rank=c=>['Down','Warning','Unknown','Up'].indexOf(state(c));
+const state=c=>{const o=db.d.filter(x=>x.ch==c&&!x.to).map(x=>x.type||'Down');return ['Down','Warning','Unknown'].find(s=>o.includes(s))||'Up'};
+let db={d:[],t:[]};try{db=JSON.parse(localStorage.cw)||db}catch(e){}
+[['ATM',14560000,90.56,6710000,7840000],['POS',3310000,93.34,3300000,2110],['Ecommerce',1680000,35.59,1530000,146240],['Mobile Banking',69280000,96.2,31730000,37550000],['Internet Banking',2060000,92.74,1180000,873420],['CCDM',123000,87.67,122000,1000]].forEach(([ch,tot,p,f,n])=>{if(!db.t.some(t=>t.ch==ch&&t.m=='2026-07')){const a=Math.round(tot*p/100);db.t.push({ch,m:'2026-07',a,r:tot-a,f,n})}});
+const save=()=>{try{localStorage.cw=JSON.stringify(db)}catch(e){}draw()};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const mins=x=>Math.max(0,Math.round(((x.to?new Date(x.to):new Date())-new Date(x.from))/60000));
+const dur=m=>Math.floor(m/60)+'h '+m%60+'m',when=s=>s.replace('T',' ');
+const bar=(l,v,max,txt,g)=>`<div>${l}: ${txt}<div class="bar ${g||''}" style="width:${max?v/max*100:0}%"></div></div>`;
+const opts=a=>a.map(c=>`<option>${c}</option>`).join('');$('#df [name=ch]').innerHTML=opts(ALL.map(a=>a[1]));$('#tf [name=ch]').innerHTML=opts(CH);
+[['home','Status'],['add','Downtime'],['sum','Summary'],['rep','Transactions']].forEach(([id,name],i)=>{const b=document.createElement('button');b.textContent=name;if(!i)b.className='on';
+b.onclick=()=>{document.querySelectorAll('section,nav button').forEach(e=>e.classList.remove('on'));$('#'+id).classList.add('on');b.classList.add('on');draw()};$('nav').append(b)});
+function draw(){
+$('#counts').textContent=['Up','Warning','Down','Unknown'].map(s=>s+': '+ALL.filter(a=>state(a[1])==s).length).join(', ');
+$('#status').innerHTML=ALL.filter(a=>a[1].toLowerCase().includes($('#q').value.toLowerCase())).sort((a,b)=>rank(a[1])-rank(b[1])).map(([n,c])=>`<button class="tile" onclick="pick('${c}')"><em class="${state(c)}">${c}<br>${state(c)}</em></button>`).join('');
+$('#log').innerHTML=db.d.map((x,i)=>`<div class="box ${x.to?'up':'down'}"><b>${x.ch}</b>, ${x.type||'Down'} (${dur(mins(x))})<small>${esc(x.why)}<br>${when(x.from)} to ${x.to?when(x.to):'now'}</small>${x.to?'':`<button onclick="restore(${i})">Mark restored</button>`}<button style="margin-top:6px" onclick="del(this,${i})">Delete</button></div>`).join('');
+const n=+$('#mode').value,keys=[...new Set(db.d.map(x=>x.from.slice(0,n)))].sort().reverse(),old=$('#period').value;
+$('#period').innerHTML=keys.map(k=>`<option>${k}</option>`).join('');if(keys.includes(old))$('#period').value=old;
+const list=db.d.filter(x=>x.from.slice(0,n)==$('#period').value&&(x.type||'Down')=='Down'),by=ALL.map(a=>a[1]).map(c=>[c,list.filter(x=>x.ch==c).reduce((s,x)=>s+mins(x),0),list.filter(x=>x.ch==c).length]).filter(x=>x[2]).sort((a,b)=>b[1]-a[1]);
+$('#summary').innerHTML=list.length?`<div class="box"><b class="big">${dur(by.reduce((s,x)=>s+x[1],0))}</b><small>${list.length} incident(s)</small></div><div class="box">${by.map(x=>bar(x[0],x[1],by[0][1],dur(x[1])+', '+x[2]+' time(s)')).join('')}</div>`:'<div class="box">No downtime yet. Add one from the Downtime tab.</div>';
+const k=+$('#tm').value,rows=db.t.filter(t=>t.m.length>=k&&(k==10||t.m.length==7||!db.t.some(u=>u.ch==t.ch&&u.m==t.m.slice(0,7)))),ps=[...new Set(rows.map(t=>t.m.slice(0,k)))].sort().reverse(),was=$('#tp').value;
+$('#tp').innerHTML=ps.map(p=>`<option>${p}</option>`).join('');if(ps.includes(was))$('#tp').value=was;
+const sel=rows.filter(t=>t.m.slice(0,k)==$('#tp').value),add=(name,l)=>{const s={a:0,r:0,f:0,n:0};l.forEach(t=>{for(const q in s)s[q]+=t[q]});const tot=s.a+s.r,p=v=>v.toLocaleString()+' ('+(tot?(v/tot*100).toFixed(2):0)+'%)';return `<div class="box"><h2>${name}</h2><b class="big">${tot.toLocaleString()}</b><small>total transactions</small>${bar('Approved',s.a,tot,p(s.a),'g')}${bar('Rejected',s.r,tot,p(s.r))}${bar('Financial',s.f,tot,p(s.f),'g')}${bar('Non financial',s.n,tot,p(s.n),'g')}</div>`};
+$('#reports').innerHTML=sel.length?add('All channels',sel)+CH.filter(c=>sel.some(t=>t.ch==c)).map(c=>add(c,sel.filter(t=>t.ch==c))).join(''):'<div class="box">No data for this view yet. Add counts below.</div>';
+}
+let cur;const now=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+window.pick=c=>{cur=c;$('#qname').textContent=c;$('#qwhy').value='';$('#qwhy').setCustomValidity('');$('#quick').hidden=false;scrollTo(0,0)};
+$('#qwhy').oninput=e=>e.target.setCustomValidity('');
+$('#quick').onsubmit=e=>{e.preventDefault();const s=e.submitter.value,w=$('#qwhy').value.trim();if(s!='Up'&&!w){$('#qwhy').setCustomValidity('Reason likhein');return $('#qwhy').reportValidity()}
+db.d.forEach(x=>{if(x.ch==cur&&!x.to)x.to=now()});if(s!='Up')db.d.unshift({ch:cur,type:s,why:w,from:now(),to:''});$('#quick').hidden=true;save()};
+window.del=(b,i)=>{if(b.dataset.sure){db.d.splice(i,1);save()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}};$('#q').oninput=draw;
+window.restore=i=>{const d=new Date();db.d[i].to=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);save()};
+$('#df').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));if(x.to&&x.to<x.from)return e.target.to.setCustomValidity('Restore time is before start'),e.target.reportValidity();db.d.unshift(x);e.target.reset();save()};
+$('#df').oninput=e=>e.currentTarget.to.setCustomValidity('');
+$('#tf').onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));for(const k of 'arfn')x[k]=+x[k];const f=e.target.n;if(x.a+x.r!=x.f+x.n)return f.setCustomValidity('Financial + Non financial must equal Approved + Rejected'),f.reportValidity();db.t=db.t.filter(t=>t.m!=x.m||t.ch!=x.ch);db.t.unshift(x);e.target.reset();save()};
+$('#tf').oninput=e=>e.currentTarget.n.setCustomValidity('');
+$('#tm').onchange=$('#tp').onchange=draw;$('#mode').onchange=$('#period').onchange=draw;draw();
+</script></body></html>
