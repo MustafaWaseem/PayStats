@@ -1,4 +1,4 @@
-window.FBCFG = = {
+window.FBCFG  = {
   apiKey: "AIzaSyAqw7oII0Mpxm94SUBPigFtfdrgI7bwv4o",
   authDomain: "channel-watch-117dd.firebaseapp.com",
   projectId: "channel-watch-117dd",
