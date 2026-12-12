@@ -10,7 +10,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - run: npm install
+      - run: cp node_modules/firebase/firebase-app-compat.js node_modules/firebase/firebase-auth-compat.js node_modules/firebase/firebase-firestore-compat.js www/
       - run: npx cap add android
+      - name: Add google-services.json (optional secret)
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: printf '%s' "$GS" > android/app/google-services.json
+      - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
